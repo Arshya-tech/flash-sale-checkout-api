@@ -1,0 +1,28 @@
+{
+  "name": "flash-sale-checkout-api",
+  "version": "1.0.0",
+  "description": "Flash-sale checkout rate limiter and atomic cart reservation API (TypeScript, Node.js, GraphQL Yoga)",
+  "main": "dist/src/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start:prod": "node dist/src/index.js",
+    "typecheck": "tsc --noEmit",
+    "load-test": "tsx scripts/load_test.ts"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "keywords": ["graphql", "rate-limiting", "inventory", "redis", "typescript", "flash-sale"],
+  "license": "MIT",
+  "dependencies": {
+    "graphql": "^16.9.0",
+    "graphql-yoga": "^5.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
