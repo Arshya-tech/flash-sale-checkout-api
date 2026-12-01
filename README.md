@@ -11,20 +11,39 @@ During a flash drop, thousands of shoppers and bots hit a handful of units at on
 - **Self-healing stock:** abandoned carts release their units through lazy expiration plus a background sweeper.
 - **Redis-ready:** storage sits behind small async interfaces. Locally it runs on an in-memory store that mimics Redis TTL and sorted-set behavior, so there is nothing to install.
 
-```
-                    ┌──────────────────────────── GraphQL Yoga ─────────────────────────────┐
- Client ── HTTP ──▶ │ context: client IP (X-Forwarded-For when TRUST_PROXY=true)             │
-                    │                                                                        │
-                    │ reserveItem ─▶ rateLimited() ─▶ resolver ─▶ ReservationStore.reserve   │
-                    │                    │                                                   │
-                    │                    └─▶ SlidingWindowStore (userId + IP, all-or-nothing)│
-                    │ completeCheckout / releaseReservation ─▶ ReservationStore              │
-                    │ productStatus ─▶ ReservationStore (lazy expiry, then read)             │
-                    └────────────────────────────────────────────────────────────────────────┘
-                                         ▲                                  ▲
-                                lazy expiration                   background sweeper
-                              (on every read/write)              (every SWEEP_INTERVAL_MS)
-```
+## Architecture
+
+                  ┌─────────────────────────┐
+                  │          Client         │
+                  └────────────┬────────────┘
+                               │ GraphQL over HTTP
+                               ▼
+                  ┌─────────────────────────┐
+                  │       GraphQL Yoga      │
+                  │       (resolvers)       │
+                  └──────┬───────────┬──────┘
+                         │           │  completeCheckout,
+             reserveItem │           │  releaseReservation,
+                         │           │  productStatus
+                         ▼           │
+                ┌─────────────────┐  │
+                │   Rate limiter  │  │
+                │   userId + IP   │  │
+                │ 3 attempts / 10s│  │
+                └────────┬────────┘  │
+                         │           │
+                         ▼           ▼
+                ┌─────────────────────────────┐
+                │      Reservation store      │
+                │      atomic holds + TTL     │
+                └─────────────────────────────┘
+                               ▲
+                               │
+              ┌────────────────┴────────────────┐
+              │          Stock recovery         │
+              │  lazy expiry (every read/write) │
+              │  background sweeper (every 1s)  │
+              └─────────────────────────────────┘
 
 ## Tech stack
  
