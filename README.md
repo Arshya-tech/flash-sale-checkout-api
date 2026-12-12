@@ -13,37 +13,8 @@ During a flash drop, thousands of shoppers and bots hit a handful of units at on
 
 ## Architecture
 
-                  ┌─────────────────────────┐
-                  │          Client         │
-                  └────────────┬────────────┘
-                               │ GraphQL over HTTP
-                               ▼
-                  ┌─────────────────────────┐
-                  │       GraphQL Yoga      │
-                  │       (resolvers)       │
-                  └──────┬───────────┬──────┘
-                         │           │  completeCheckout,
-             reserveItem │           │  releaseReservation,
-                         │           │  productStatus
-                         ▼           │
-                ┌─────────────────┐  │
-                │   Rate limiter  │  │
-                │   userId + IP   │  │
-                │ 3 attempts / 10s│  │
-                └────────┬────────┘  │
-                         │           │
-                         ▼           ▼
-                ┌─────────────────────────────┐
-                │      Reservation store      │
-                │      atomic holds + TTL     │
-                └─────────────────────────────┘
-                               ▲
-                               │
-              ┌────────────────┴────────────────┐
-              │          Stock recovery         │
-              │  lazy expiry (every read/write) │
-              │  background sweeper (every 1s)  │
-              └─────────────────────────────────┘
+<img src="docs/architecture.png" alt="Architecture" width="450">
+
 
 ## Tech stack
  
