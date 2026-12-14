@@ -1,5 +1,7 @@
 # Flash-Sale Checkout API
 
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18.17-339933?logo=nodedotjs&logoColor=white) ![GraphQL](https://img.shields.io/badge/GraphQL-E10098?logo=graphql&logoColor=white) ![GraphQL Yoga](https://img.shields.io/badge/GraphQL%20Yoga-5-blueviolet) ![Render](https://img.shields.io/badge/deployed%20on-Render-46E3B7?logo=render&logoColor=white) 
+
 Atomic cart reservations and sliding-window rate limiting for limited-stock drops.
 
 **Live demo:** [flash-sale-checkout-api.onrender.com/graphql](https://flash-sale-checkout-api.onrender.com/graphql) 
